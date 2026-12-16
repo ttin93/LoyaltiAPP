@@ -50,8 +50,8 @@ Repo: **github.com/ttin93/LoyaltiAPP** (zaseben), branch **main**.
 ## Dnevnik (najnovejše na vrhu)
 
 ### 2026-12-16 — Kartica v Google in Apple Wallet, varnostna posodobitev Nexta, analiza konkurenta — Fable 5.2 in Opus 5.5
-> **Na veji `v2`, še NI na `main`.** Koda za Wallet je pripravljena, a izklopljena: gumb se pokaže šele, ko so na Vercelu vpisani ključi.
-> **VARNOST: objavi čim prej.** Produkcija teče na Next 16.2.9, ki ima znane kritične ranljivosti (izvajanje tuje kode brez prijave). Popravek je na `v2`.
+> **OBJAVLJENO na `main` 2026-12-16** (Tin: »dej na domeno«). Koda za Wallet je izklopljena: gumb se pokaže šele, ko so na Vercelu vpisani ključi.
+> Z objavo je odpravljena tudi kritična ranljivost Nexta 16.2.9 (izvajanje tuje kode brez prijave).
 - **Povod:** nov konkurent Puna Kuća (punakuca.app, Osijek, domena od 13. 12. 2026): 29 € z DDV na mesec, kartica v Google Wallet, Slovenija na seznamu držav.
   Apple Wallet obljublja v naslovu, v vprašanjih pa piše, da ga še ni. Tin: »meni bolj ta Google / Apple kartica pritegne kot pa kaj drugega«.
 - **Wallet (`lib/wallet/*`, poti `app/api/wallet/*`, gumb `app/ui/WalletButtons.tsx`):** gost na strani lokala doda kartico v telefon (Android vidi Google, iPhone Apple).

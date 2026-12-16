@@ -2,7 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   // Naslovna fotografija in meni lokala se naložita prek strežniške akcije (privzeta meja je 1 MB).
-  experimental: { serverActions: { bodySizeLimit: "5mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "5mb" },
+    agentUpgrade: false,
+  },
+  // AGENTS.md urejamo sami: Next vanj ne dopisuje navodil (velja tudi za agentUpgrade zgoraj)
+  agentRules: false,
   // Stare poti iz prve različice vodijo na nove strani.
   async redirects() {
     return [

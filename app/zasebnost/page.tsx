@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Politika zasebnosti", alternates: { 
 
 export default function Zasebnost() {
   return (
-    <LegalShell title="Politika zasebnosti" updated="20. november 2026">
+    <LegalShell title="Politika zasebnosti" updated="16. december 2026">
       <Section h="1. Upravljavec">
         <p>
           Ta politika pojasnjuje, kako {BRAND} obdeluje osebne podatke. Glede uporabniških računov gostov in lastnikov lokalov je upravljavec ponudnik {BRAND}. Glede podatkov o obiskih, kuponih in
@@ -44,6 +44,10 @@ export default function Zasebnost() {
         <p>
           Za delovanje storitve uporabljamo ponudnike infrastrukture: <strong>Supabase</strong> (baza podatkov in prijava), <strong>Vercel</strong> (gostovanje), <strong>Resend</strong> (pošiljanje
           elektronske pošte) in <strong>Polar</strong> (plačila naročnin za lokale). Podatke obdelujejo izključno za zagotavljanje storitve.
+        </p>
+        <p>
+          Če kartico sami dodate v <strong>Google Denarnico</strong> ali <strong>Apple Wallet</strong>, ponudniku denarnice posredujemo vsebino kartice: ime lokala, število žigov, nagrade in obvestila
+          lokala, brez vašega imena in elektronskega naslova. Kartico lahko iz telefona kadar koli odstranite.
         </p>
       </Section>
       <Section h="6. Hramba">

@@ -10,6 +10,7 @@ import { venueHasAccess } from "@/lib/venues";
 import { ownerAccess } from "@/lib/access";
 import { localDay } from "@/lib/guest";
 import { dateShort } from "@/lib/sl";
+import { syncPass } from "@/lib/wallet/sync";
 import type { Venue, Automation, Automations } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -75,6 +76,8 @@ export async function GET(req: Request) {
         console.error("[cron coupon]", e);
       }
     }
+    // isto sporočilo še na kartico v telefonu, če jo gost ima
+    await syncPass(c.id, `${a.message?.trim() || fallback}${couponName ? ` Čaka te: ${couponName}.` : ""}`, db);
     sent++;
     return true;
   }

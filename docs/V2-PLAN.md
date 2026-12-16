@@ -11,7 +11,7 @@
 - **Samo žigi** (točke umaknjene iz UI). Polna kartica → kupon → unovčenje s potrditvijo osebja + časovnik.
 - **Dodatki:** kolo sreče (dobrodošlica), Google ocene (4–5★ → Google, 1–3★ zasebno), maili/avtomatizacije/kampanje, rojstni dan.
 - **Lastnik:** `/partnerji` (B2B landing + cenik), `/partner` (prijava + onboarding), `/dashboard`.
-- **PWA** (namestljiva spletna aplikacija). Native iOS/Android in Wallet pass = kasneje (rabi razvijalske račune lastnika).
+- **PWA** (namestljiva spletna aplikacija). Native iOS/Android = kasneje. Wallet je pripravljen, čaka na razvijalska računa (glej spodaj).
 
 ## Arhitektura — BREZ sprememb sheme (Supabase access token je potekel)
 - **Gostov račun = Supabase Auth** (isti sistem kot lastniki; `mailer_autoconfirm=true`, Google še ni vklopljen).
@@ -81,6 +81,12 @@ Vzor je Candour (candour.app), ki ga je Tin pohvalil. Pravila, ki veljajo za `/a
 - En zaslon, eno glavno dejanje. Vse drugo je seznam vrstic (meni, Wi-Fi, ocena, pot, povezave).
 - 3D grafike samo za velike trenutke (nagrada, kolo, prazna denarnica) in kot nadomestek, ko lokal nima fotografije.
 - Polja strani lokala so v `lib/venueMeta.ts` (`tagline`, `coverUrl`, `wifiName`, `wifiPass`, `menuUrl`, `instagram`).
+
+## Kartica v Google in Apple Wallet (2026-12-16, `lib/wallet/`)
+- `pass.ts` vsebina kartice, `image.ts` slika z žigi in logotip, `google.ts` in `apple.ts` izdaja, `store.ts` kdo ima kartico, `sync.ts` osveževanje.
+- Vsaka nova koda, ki spremeni žige, kupone ali videz lokala, na koncu pokliče `after(() => syncPass(...))` oziroma `syncVenue(...)`.
+- Besedilo `note` v `syncPass` zazvoni na zaklenjenem zaslonu, zato samo za prave novice. Ponudbe samo gostom iz `marketingAllowedIds()`.
+- Dovoljenja v `lib/consent.ts` berejo samo `CONSENT_KINDS`. Novih vrst zapisov ne dodajaj tja, sicer štejejo kot odjava.
 
 ## Pravila in račun (2026-11-21)
 - **En žig na dan:** `__v2.dailyLimit` (privzeto vklopljeno, izklop v Nastavitve → Pravila). Preverba `stampedToday()` v `lib/stamp.ts` velja za račun in stojalo.

@@ -7,14 +7,17 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { UNSUB_KIND } from "@/lib/unsub";
 import { SETTING_KIND } from "@/lib/platform";
+import { WALLET_KINDS } from "@/lib/wallet/store";
 
 /** Različica besedil, ki jih gost potrdi (datum zadnje vsebinske spremembe pogojev). */
 export const TERMS_VERSION = "2026-11-20";
 /** Najstarejša različica, ki še velja. Povečaj samo ob bistveni spremembi pogojev: takrat vsi potrdijo znova. */
 export const TERMS_MIN = "2026-11-20";
 export const OPTIN_KIND = "marketing_optin";
+/** Vrstici, ki odločata o dovoljenju za ponudbe. Drugih vrst tu ne sme biti, sicer štejejo kot odjava. */
+const CONSENT_KINDS = [UNSUB_KIND, OPTIN_KIND];
 /** Vrstice v dnevniku, ki niso poslana sporočila. */
-export const NON_EMAIL_KINDS = [UNSUB_KIND, OPTIN_KIND, SETTING_KIND];
+export const NON_EMAIL_KINDS = [UNSUB_KIND, OPTIN_KIND, SETTING_KIND, ...WALLET_KINDS];
 
 export type ConsentState = { termsOk: boolean; marketing: boolean };
 type Stored = { terms?: string; terms_at?: string; marketing?: boolean; marketing_at?: string };
@@ -46,7 +49,7 @@ export async function setVenueMarketing(db: SupabaseClient, venueId: string, cus
 }
 
 export async function venueMarketingOn(db: SupabaseClient, venueId: string, customerId: string): Promise<boolean> {
-  const { data } = await db.from("email_log").select("kind").eq("venue_id", venueId).eq("customer_id", customerId).in("kind", NON_EMAIL_KINDS).limit(200);
+  const { data } = await db.from("email_log").select("kind").eq("venue_id", venueId).eq("customer_id", customerId).in("kind", CONSENT_KINDS).limit(200);
   const kinds = new Set((data ?? []).map((r) => r.kind as string));
   return kinds.has(OPTIN_KIND) && !kinds.has(UNSUB_KIND);
 }
@@ -57,7 +60,7 @@ export async function marketingAllowedIds(db: SupabaseClient, venueId: string): 
   const no = new Set<string>();
   const PAGE = 1000;
   for (let from = 0; from < 100000; from += PAGE) {
-    const { data } = await db.from("email_log").select("customer_id, kind").eq("venue_id", venueId).in("kind", NON_EMAIL_KINDS).order("created_at", { ascending: true }).range(from, from + PAGE - 1);
+    const { data } = await db.from("email_log").select("customer_id, kind").eq("venue_id", venueId).in("kind", CONSENT_KINDS).order("created_at", { ascending: true }).range(from, from + PAGE - 1);
     const rows = (data ?? []) as { customer_id: string | null; kind: string }[];
     for (const r of rows) if (r.customer_id) (r.kind === OPTIN_KIND ? yes : no).add(r.customer_id);
     if (rows.length < PAGE) break;

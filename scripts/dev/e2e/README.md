@@ -12,3 +12,4 @@ Poženejo se po vrsti iz korena projekta, ob zagnanem `npm run dev`:
   Stanje med koraki je v `state.json` poleg skriptov (ni v gitu, vsebuje testno geslo).
 - Prijava lastnika je brez gesla: račun ustvari strežniški ključ, sejo da enkratna povezava.
 - `s10-superadmin.mjs` za čas preizkusa doda `SUPERADMIN_EMAILS` v `.env.local` in ga na koncu odstrani.
+- `wallet-test.mjs`: kartica v Google in Apple Wallet proti lažnima strežnikoma. Najprej `bash scripts/dev/e2e/wallet-priprava.sh`, po preizkusu izbriši `.env.development.local`.

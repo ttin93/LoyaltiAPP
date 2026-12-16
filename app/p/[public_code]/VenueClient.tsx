@@ -21,6 +21,7 @@ import CouponSheet from "@/app/ui/CouponSheet";
 import ReviewSheet from "@/app/ui/ReviewSheet";
 import Icon3D, { categoryIcon3D } from "@/app/ui/Icon3D";
 import LoyaviSignature from "@/app/ui/LoyaviSignature";
+import WalletButtons from "@/app/ui/WalletButtons";
 import { visitsLeft } from "@/lib/sl";
 import { categoryLabel } from "@/lib/categories";
 import { tint } from "@/lib/color";
@@ -35,10 +36,13 @@ type Props = {
   canSpin: boolean;
   /** Gost ima pri lokalu z dnevno omejitvijo danes že žig. */
   doneToday: boolean;
+  /** Kateri denarnici v telefonu ponudimo temu gostu. */
+  wallet?: { google: boolean; apple: boolean };
+  walletError?: boolean;
   flags: { join: boolean; stand: boolean; coupon: string | null };
 };
 
-export default function VenueClient({ venue, signedIn, member, coupons, canSpin, doneToday, flags }: Props) {
+export default function VenueClient({ venue, signedIn, member, coupons, canSpin, doneToday, wallet, walletError = false, flags }: Props) {
   const router = useRouter();
   const [stamps, setStamps] = useState(member?.stamps ?? 0);
   const [isMember, setIsMember] = useState(!!member);
@@ -47,7 +51,7 @@ export default function VenueClient({ venue, signedIn, member, coupons, canSpin,
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState<"join" | "stamp" | null>(null);
   const [today, setToday] = useState(doneToday);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(walletError ? "Kartice trenutno ni bilo mogoče dodati v telefon. Tukaj deluje kot prej, poskusi znova pozneje." : null);
   const [result, setResult] = useState<StampResult | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [wifiOpen, setWifiOpen] = useState(false);
@@ -264,6 +268,8 @@ export default function VenueClient({ venue, signedIn, member, coupons, canSpin,
           ) : (
             <p className="rounded-3xl bg-card p-4 text-sm text-mute shadow-card">Lokal še pripravlja zbiranje žigov. Kartica te počaka v denarnici.</p>
           ))}
+
+        {member_ && wallet && <WalletButtons code={venue.code} google={wallet.google} apple={wallet.apple} />}
 
         {member_ && spinAvailable && (
           <button

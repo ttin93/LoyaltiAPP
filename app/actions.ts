@@ -16,6 +16,7 @@ import { grantCoupon } from "@/lib/coupons";
 import { campaignParts, notifyAdminLead } from "@/lib/notify";
 import { marketingAllowedIds } from "@/lib/consent";
 import { DEMO, DEMO_CAMPAIGNS_PER_WEEK } from "@/lib/demo";
+import { syncPass, syncPasses, syncVenue } from "@/lib/wallet/sync";
 
 type Result = { ok: true } | { ok: false; error: string };
 const fail = (error: string): Result => ({ ok: false, error });
@@ -114,6 +115,8 @@ export async function saveVenue(venueId: string, p: VenuePatch): Promise<Result>
   if (!Object.keys(cols).length) return { ok: true };
   const { error } = await db.from("venues").update(cols).eq("id", venue.id);
   if (error) return fail("Shranjevanje ni uspelo.");
+  // podatki, ki jih kaže tudi kartica v telefonu
+  if (p.name !== undefined || p.category !== undefined || p.color !== undefined || p.address !== undefined || p.hours !== undefined) after(() => syncVenue(venue.id));
   revalidatePath("/dashboard");
   return { ok: true };
 }
@@ -136,6 +139,7 @@ export async function saveCard(venueId: string, p: { goal: number; reward: strin
     const { error } = await db.from("rewards").insert({ venue_id: venue.id, name: reward, points_required: goal, sort_order: 1, kind: "stamp" });
     if (error) return fail("Nagrada s tem imenom že obstaja. Izberi drugo ime.");
   }
+  after(() => syncVenue(venue.id));
   revalidatePath("/dashboard");
   return { ok: true };
 }
@@ -219,6 +223,7 @@ export async function giftCoupon(venueId: string, customerId: string, name: stri
   const { data: c } = await db.from("customers").select("id").eq("id", customerId).eq("venue_id", venue.id).maybeSingle();
   if (!c) return fail("Gost ne obstaja.");
   await grantCoupon(db, { venueId: venue.id, customerId, name: label, source: "manual", status: "ready" });
+  after(() => syncPass(customerId, `${venue.name} ti podarja: ${label}.`));
   revalidatePath("/dashboard");
   return { ok: true };
 }
@@ -229,14 +234,17 @@ export async function addManualStamp(venueId: string, customerId: string): Promi
   if (!c) return fail("Gost ne obstaja.");
   const goal = venue.stamp_goal || 10;
   const next = (c.stamps ?? 0) + 1;
+  let full: string | null = null;
   if (next >= goal) {
     const { data: rw } = await db.from("rewards").select("name").eq("venue_id", venue.id).eq("kind", "stamp").limit(1);
     await db.from("customers").update({ stamps: next - goal }).eq("id", customerId);
-    await grantCoupon(db, { venueId: venue.id, customerId, name: (rw?.[0]?.name as string) || "Nagrada", source: "card", status: "ready" });
+    full = (rw?.[0]?.name as string) || "Nagrada";
+    await grantCoupon(db, { venueId: venue.id, customerId, name: full, source: "card", status: "ready" });
   } else {
     await db.from("customers").update({ stamps: next }).eq("id", customerId);
   }
   await db.from("point_grants").insert({ venue_id: venue.id, customer_id: customerId, points: 0, note: "ročni žig" });
+  after(() => syncPass(customerId, full ? `Kartica je polna. Čaka te: ${full}.` : "Dobil si nov žig."));
   revalidatePath("/dashboard");
   return { ok: true };
 }
@@ -299,6 +307,9 @@ export async function sendCampaign(
     } catch {
       /* dnevnik ne sme podreti kampanje */
     }
+    // ista ponudba še na zaklenjen zaslon gostom, ki imajo kartico v telefonu (seznam so samo gostje z dovoljenjem)
+    const ids = list.map((c) => c.id);
+    after(() => syncPasses(ids, `${subject}. ${message}${couponName ? ` Kupon: ${couponName}.` : ""}`));
   }
   revalidatePath("/dashboard");
   return { ok: true, sent, failed, total: items.length };
@@ -349,6 +360,7 @@ export async function uploadLogo(venueId: string, formData: FormData): Promise<R
   const url = await storeFile(db, venue.id, buf, kind, "logo");
   if (!url) return fail("Nalaganje ni uspelo.");
   await db.from("venues").update({ logo_url: url }).eq("id", venue.id);
+  after(() => syncVenue(venue.id));
   revalidatePath("/dashboard");
   return { ok: true };
 }
@@ -414,6 +426,7 @@ export async function uploadMenu(venueId: string, formData: FormData): Promise<R
 export async function removeLogo(venueId: string): Promise<Result> {
   const { db, venue } = await owned(venueId);
   await db.from("venues").update({ logo_url: null }).eq("id", venue.id);
+  after(() => syncVenue(venue.id));
   revalidatePath("/dashboard");
   return { ok: true };
 }

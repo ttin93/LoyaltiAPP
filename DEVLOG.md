@@ -49,6 +49,25 @@ Repo: **github.com/ttin93/LoyaltiAPP** (zaseben), branch **main**.
 
 ## Dnevnik (najnovejše na vrhu)
 
+### 2026-12-16 — Kartica v Google in Apple Wallet, varnostna posodobitev Nexta, analiza konkurenta — Fable 5.2 in Opus 5.5
+> **Na veji `v2`, še NI na `main`.** Koda za Wallet je pripravljena, a izklopljena: gumb se pokaže šele, ko so na Vercelu vpisani ključi.
+> **VARNOST: objavi čim prej.** Produkcija teče na Next 16.2.9, ki ima znane kritične ranljivosti (izvajanje tuje kode brez prijave). Popravek je na `v2`.
+- **Povod:** nov konkurent Puna Kuća (punakuca.app, Osijek, domena od 13. 12. 2026): 29 € z DDV na mesec, kartica v Google Wallet, Slovenija na seznamu držav.
+  Apple Wallet obljublja v naslovu, v vprašanjih pa piše, da ga še ni. Tin: »meni bolj ta Google / Apple kartica pritegne kot pa kaj drugega«.
+- **Wallet (`lib/wallet/*`, poti `app/api/wallet/*`, gumb `app/ui/WalletButtons.tsx`):** gost na strani lokala doda kartico v telefon (Android vidi Google, iPhone Apple).
+  Kartica ima barvo in logotip lokala, sliko z žigi, nagrado in kupone, ki čakajo. Vsak žig, prevzem, sprememba nagrade ali barve jo osveži sam.
+  Na zaklenjen zaslon gredo samo prave novice: polna kartica, darilo lastnika, ročni žig, kampanje in samodejna sporočila (zadnji dve samo gostom z dovoljenjem).
+  Google dovoli največ 3 zvoneča obvestila na dan na kartico, presežek ostane na kartici brez zvonjenja. Googlu in Applu ne pošiljamo imena in e-naslova gosta.
+  Brez nove tabele: vrstice `email_log` (`wallet_google`, `wallet_apple`, `wallet_msg`).
+- **Preverjeno:** 44 preverb proti lažnima strežnikoma Googla in Appla (podpisi, registracija telefona, osveževanje, obvestila, odstranitev). `scripts/dev/e2e/wallet-test.mjs`.
+  **Ni preverjeno** na pravem telefonu in s pravima računoma, ker ju še ni. Začasni testni lokal je skript pobrisal za sabo.
+- **Čaka na Tina:** Googlov račun izdajatelja (brezplačen; do odobritve deluje samo za testne račune) in Apple Developer Program (99 USD na leto). Spremenljivke so v `.env.example`.
+  Applovo značko mora prenesti sam, ker zahteva sprejem licence: shrani jo v `public/wallet/apple-sl.svg` in v `WalletButtons.tsx` nastavi `APPLE_BADGE = true`.
+  Na prodajni strani Walleta ne omenjamo, dokler ne dela na pravem telefonu.
+- **Posodobitve:** next in eslint-config-next 16.5.2, sharp 0.35.6, passkit-generator 3.7.1 (joi prisiljen na 17.13.9). `npm audit`: 0 ranljivosti. Build in 21 poti preverjenih.
+- **`AGENTS.md`:** novi Next je vanj sam dopisoval navodila za agente. Izklopljeno v `next.config.ts` (`agentRules`, `agentUpgrade`), besedilo ostaja, odstranjeni sta samo njegovi oznaki.
+- **Naslednje:** vpis gosta brez gesla (pri konkurentu zadostujeta ime in e-naslov), odločitev o ceni (predlog 29 € za prvih 20 lokalov, potem 39 €).
+
 ### 2026-11-21 — ODPRTO: čiščenje lokalov po snemanju reklame — Opus 5.5
 > **Ne briši ničesar, dokler Tin ne reče, da je reklama posneta.** Lokali so trenutno v uporabi za snemanje.
 - **Tinova odločitev:** po snemanju pobrišemo vse lokale razen »Kavarna Lipa«, ki ostane kot lokal za predstavitve in se označi kot demo.

@@ -7,6 +7,7 @@ import { venueMeta } from "@/lib/venueMeta";
 import { ALREADY_TODAY, awardStamp, cooldownLeft, DuplicateStamp, stampedToday } from "@/lib/stamp";
 import { notifyCouponEarned, notifyWelcome } from "@/lib/notify";
 import { errMsg } from "@/lib/loyalty";
+import { syncPass } from "@/lib/wallet/sync";
 
 // POST /api/scan { venueCode, payload } — žig na podlagi fiskalnega računa (dokaz nakupa).
 export async function POST(req: Request) {
@@ -57,6 +58,7 @@ export async function POST(req: Request) {
       throw e;
     }
     if (result.cardCompleted) after(() => notifyCouponEarned(venue, guest.email, { rewardName: result.rewardName }));
+    after(() => syncPass(member.id, result.cardCompleted ? `Kartica je polna. Čaka te: ${result.rewardName}.` : undefined));
 
     return NextResponse.json({ ok: true, ...result });
   } catch (e) {
